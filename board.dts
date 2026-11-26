@@ -1,0 +1,99 @@
+/dts-v1/;
+
+// Xiaomi Redmi K40 / POCO F3. Started by tools/boards.py new from fdt_miui12.dts.
+// Every value here is to be checked against the device before it is relied on (Documentation/porting.md).
+/ {
+	name = "alioth";                        // what the loader puts in /chosen/darwin-board
+	description = "Xiaomi Redmi K40 / POCO F3";
+	soc = "sm8250";
+
+	// A feature is listed once its driver has been seen to work on this board
+	// (Documentation/porting.md goes through them in the order to try). gpu-a650 comes first: it is
+	// the hardest and needs the extracted firmware; the rest follow.
+	features = "gpu-a650", "touch-ft3658u", "speaker-cs35l41";
+
+	// The panel: qcom,mdss_dsi_k11a_38_08_0a_dsc_cmd ("xiaomi 38 08 0a cmd mode dsc dsi panel")
+	backlight {
+		type = "dcs";
+		panel-mode = "command";
+		min = <1>;
+		max = <2047>;
+		restore = <536>;
+		bytes = <2>;
+		byte-order = "lsb-first";
+	};
+
+	// The keys on the PMICs, for the feature "buttons-pmic": SPMI slave << 8 | the high byte of the
+	// peripheral's registers.
+	buttons {
+		pon = <0x808>;
+		pon-name = "the PMXPRAIRIE's power-on block";
+		volume-up = <0x0c5>;
+		volume-up-name = "GPIO6 of the PM8150";
+	};
+
+	// The touch controller's wiring, for a feature "touch-...": a FocalTech FTS on SPI. Its serial
+	// engine is SE4 of QUPV3 wrap 0 (spi@990000); the reset, interrupt and bus pins are from the tree.
+	// (The chip's own ID is read at 0xa3/0x9f: 0x5652, the FTS 5.x family the touch-ft3658u driver
+	// drives. Redmi K40 has no Goodix variant.)
+	touch {
+		serial-engine = <0x00990000>;   // spi@990000 (qupv3_se4_spi)
+		clocks = <0x17004 0x17008 0x174cc>; // gcc: gcc_qupv3_wrap0_m_ahb_clk, ..._s_ahb_clk, gcc_qupv3_wrap0_s4_clk
+		vote-register = <0x52008>;      // the application processor's clock votes
+		votes = <9 8 6 7 14>;           // core_2x, core, m_ahb, s_ahb, se(s4) enable-mask bits
+		bus-pins = <8 9 10 11>;         // MISO, MOSI, CLK, CS (qupv3_se4_spi pins)
+		interrupt = <39>;               // focaltech,irq-gpio
+		reset = <33>;                   // focaltech,reset-gpio
+		io-supply = "ldoc1";            // vcc_i2c-supply: pm8150a_l1, 1.8 V
+		analog-supply = "ldoc10";       // vdd-supply: pm8150a_l10, 3.0 V
+		coordinates = <8640 19200>;     // focaltech,display-coords' last two (0x21c0 0x4b00)
+	};
+
+	// The audio DSP, for the feature "adsp": its reserved memory is from the tree; the directory with
+	// this phone's adsp.mdt and its parts is yours to name (arch/arm64/boot/dts/_template/board.dts).
+	adsp {
+		firmware = "fw-audio-alioth";
+		memory = <0x8bb00000>;          // the ADSP's reserved memory (pil_adsp_region@8bb00000), MIUI12 原始布局
+		memory-size = <0x02500000>;     // the size of the reserved-memory node
+	};
+
+	// The microphones' codec, for the feature "mic-wcd938x": its reset pin is from the tree.
+	mic {
+		codec-reset = <32>;
+	};
+
+	// The speaker's two amplifiers, for the feature "speaker-cs35l41": two Cirrus CS35L41 "smart
+	// PA"s on the SoC's QUPv3 SE3 bus (GPIO 119 data, 120 clock), bit-banged by the driver, with a
+	// shared reset. The addresses and interrupts are the phone's own device tree
+	// (cirrus,cs35l41@40 "RCV"/left, @41 the right/speaker channel); GPIO 119/120 are on the TLMM
+	// NORTH block, which the driver maps itself. The sound reaches them over the tertiary MI2S2
+	// (GPIO 133/135/137), which the audio path (board/sound.c) drives -- not the four TDM
+	// sound_pins of the AW88261's speaker { }.
+	speaker {
+		sda = <119>;                    // the SE3 bus's data line (TLMM NORTH)
+		scl = <120>;                    // ... and its clock
+		addresses = <0x41 0x40>;        // the right/speaker amplifier, then the left/receiver one
+		interrupts = <112 113>;         // @41 (speaker), then @40 (receiver)
+		reset = <114>;                  // the shared CS35L41 reset pin (low: in reset)
+	};
+
+	// The GPU: an Adreno 650 behind a GMU, for the feature "gpu-a650". From the SoC's -gpu.dtsi in
+	// the Android device tree and Linux's adreno-gpulist.h. The firmware directory "fw-gpu-alioth"
+	// holds a650_gmu.bin, a650_sqe.fw and the phone's own a650_zap.* (from /vendor/firmware).
+	gpu {
+		model = "Adreno 650";        // for the log
+		chip-id = <0x06050002>;      // qcom,chipid (Adreno 650)
+		firmware = "fw-gpu-alioth";  // the small image with a650_gmu.bin, a650_sqe.fw, a650_zap.*
+		gmem-kb = <1152>;            // KGSL's device-info: 0x120000 bytes (Adreno 650)
+		primitive-fifo = <0x00300000>; // the A650's pc_dbg_eco_cntl (0x00300200) without the 0x200
+		hang-cycles = <0x1fffff>;    // the A650's default, as the A660's
+		speed-fuse = <0x419b>;       // the A650's corrected three-bit speed-bin cell (qfprom gpu_speed_bin@419b)
+		gaming-fuse = <0>;           // the A650 has no gaming bin
+		highest-bank-bit = <16>;     // qcom,highest-bank-bit = 0x10 (16)
+		gcc-debug-gpucc = <0>;       // Kona does not expose the debug mux; measure_clocks() is not used
+		zap-must-authenticate;       // stop when TrustZone does not confirm the zap shader
+		speeds-khz = <370000 470000 570000 670000>; // Redmi K40 speed bin 2: qcom,gpu-pwrlevels-3, slowest first
+		speed-levels = <48 80 144 256>;              // the RPMh levels, one per speed
+		default-speed = <4>;         // the 670 MHz top bin, counted from 1
+	};
+};
