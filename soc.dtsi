@@ -94,6 +94,8 @@
 		pdc = <0x0b290000>;             // qcom,gmu, reg "kgsl_gmu_pdc_cfg"
 		qfprom = <0x00780000>;          // the fuses (qfprom@780000), where the board's gpu { } speed-fuse and gaming-fuse are
 		tsens = <0x0c265000>;           // optional: the TSENS controller with the GPU's sensors, read once a minute
+		zap-shader = <0x8681a000>;      // the zap shader's reserved memory (pil_gpu_region); MIUI 12 layout. HyperOS
+		                                // shifts it up 0x5c00000 (0x8c41a000): change here, not in the driver
 	};
 
 	// The cores' frequency hardware, for the feature "cpufreq-epss" and a board's thermal { }: EPSS on the SM8350,
