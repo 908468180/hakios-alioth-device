@@ -14,7 +14,7 @@
 	// on the phone. The rest have their board-level data in place (tools/boards.py status says "can be
 	// listed") and are enabled so the build carries them; each still needs its boot argument to start.
 	features = "gpu-a650", "touch-ft3658u", "speaker-cs35l41",
-	           "cpufreq-epss", "ddr-rpmh", "buttons-pmic", "adsp", "display-scan";
+	           "cpufreq-epss", "ddr-rpmh", "buttons-pmic", "adsp", "display-scan", "mic-wcd938x";
 
 	// The panel: qcom,mdss_dsi_k11a_38_08_0a_dsc_cmd ("xiaomi 38 08 0a cmd mode dsc dsi panel")
 	backlight {

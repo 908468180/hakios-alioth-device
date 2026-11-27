@@ -25,6 +25,7 @@ on the phone" are three different statements: give the date and the Darwin build
 | Buttons | `buttons-pmic` / `buttons=1` | board data in place, not verified |
 | Audio DSP | `adsp` / `adsp=1` | board data in place, not verified |
 | Brightness | `display-scan` / `fb_scan=1` | board data in place, not verified |
+| Microphone | `mic-wcd938x` / `mic=N` | board data in place, not verified |
 | Temperature | `thermal { }` / `thermal=` | not yet |
 | Sound, camera, Wi-Fi, haptics | | not yet |
 

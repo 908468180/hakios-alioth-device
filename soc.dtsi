@@ -111,18 +111,18 @@
 	};
 
 	// The low-power audio subsystem's blocks on the microphones' path, for the feature "mic-wcd938x". From the
-	// SoC's -audio.dtsi (the vendor's). tools/boards.py new finds the addresses and leaves the section commented
-	// out, with the SoundWire pins to fill in.
-	// lpass {
-		// tx-macro = <0x03220000>;     // tx-macro@3220000 (qcom,tx-macro): the codec macro of the capture side
-		// va-macro = <0x03370000>;     // va-macro@3370000 (qcom,va-macro)
-		// tx-swr = <0x03230000>;       // the SoundWire master under the TX macro (qcom,swr-mstr): its reg
-		// tx-swr-hctl = <0x...>;       // TO FILL IN: ... and its hardware control register, its qcom,swrm-hctl-reg
-		// lpi = <0x033c0000>;          // the subsystem's own pins: lpi_pinctrl@33c0000 (qcom,lpi-pinctrl)
-		// lpi-slew = <0x0355a000>;     // ... and that node's qcom,slew-reg
-		// swr-tx-pins = <0x...>;       // TO FILL IN: the TX SoundWire master's pins among them, its clock first, then its data
-		// swr-tx-slew = <0x...>;       // TO FILL IN: each pin's field in that slew register (the vendor's pinctrl-lpi.c)
-	// };
+	// SoC's -audio.dtsi (the vendor's) and the reference port's mic.c (verified on alioth): the TX SoundWire
+	// master is a v1.5.1 without the HCTL of 1.6 and later, so its hctl is a separate page (0x032a9000).
+	lpass {
+		tx-macro = <0x03220000>;     // tx-macro@3220000 (qcom,tx-macro): the codec macro of the capture side
+		va-macro = <0x03370000>;     // va-macro@3370000 (qcom,va-macro)
+		tx-swr = <0x03230000>;       // the SoundWire master under the TX macro (qcom,swr-mstr): its reg
+		tx-swr-hctl = <0x032a9000>;  // its hardware control register (qcom,swrm-hctl-reg); alioth's v1.5.1 master
+		lpi = <0x033c0000>;          // the subsystem's own pins: lpi_pinctrl@33c0000 (qcom,lpi-pinctrl)
+		lpi-slew = <0x0355a000>;     // ... and that node's qcom,slew-reg
+		swr-tx-pins = <0 1 2>;       // the TX SoundWire master's pins among them: clock (GPIO0), data 0 (GPIO1), data 1 (GPIO2)
+		swr-tx-slew = <0 2 4>;       // each pin's field in that slew register (the vendor's pinctrl-lpi.c): slew rate 1
+	};
 
 	// What the loader (arch/arm64/boot/) tells the kernel of the machine, for boards with a loader { } section.
 	platform {

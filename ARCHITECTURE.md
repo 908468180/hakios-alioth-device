@@ -23,7 +23,6 @@
 | `thermal` | thermal.c | TSENS 0/1 | soc.dtsi 已填 `thermal{tsens}`(0x0c263000/0x0c265000) | 数据已就位 |
 | `torch-pm8350c` | torch.c | 手电筒（PM8150L flash @SID5 0xd300） | 注意：官方 feature 名是 pm8350c，K40 是 PM8150L，SID 需核实 | 需核实 |
 | `ddr-rpmh` | ddr.c | 内存带宽 RPMh 投票 | soc.dtsi 已填 `rpmh{rsc}` | 数据已就位 |
-| `imu-*` | imu.c | 陀螺/加速度（LSM6DSO 或 BMI160） | K40 具体型号需从设备树核实 | 需核实芯片型号 |
 
 ## B 类：官方库支持，但芯片族不同
 
@@ -62,12 +61,13 @@
 - **结论**：官方 `camera-sm7325` 的 PM8008 供电/SPMI/SMMU 部分可复用，但相机块(Titan 480)、
   传感器表需 K40 专属。需新增 feature 或扩展 `camera-sm7325`，工作量中等偏大。
 
-### 4. 调制解调器 / 传感器 DSP / USB / 显示
+### 4. 调制解调器 / 传感器 DSP / 惯性传感器 / USB / 显示
 
 | 硬件 | 参考移植 | 官方库对应 | 差异 |
 | --- | --- | --- | --- |
 | 调制解调器 | `hakios.mpss.c` + `alioth_mdm.c` + `alioth_mhi.c` | mpss.c（`modem-sm7325`） | SM8250 的 modem 是 SDX55M，官方库是 SM7325 的，寄存器不同 |
 | 传感器 DSP | `hakios.slpi.c`（pil_slpi 0x88c00000） | 无对应 | 光感/接近传感器走 SLPI，官方库无此 feature |
+| 惯性传感器 | 走 SLPI 的 FastRPC 传感器服务 | imu.c（`imu-lsm6dso`/`imu-bmi160`，SoC 直连 I2C） | **K40 的加速度/陀螺/磁力/光感全在 SLPI DSP 上**，官方库的 imu 是 SoC 直连 I2C，不适用 |
 | USB | `hakios.dwc3.c` + `hakios.usb.c` | 无对应 feature | K40 USB 控制器 DWC3，官方库只有 virtio（QEMU） |
 | 显示 | `alioth_dsi.c`（K11A 38 08 0a 面板） | backlight.c + display-scan | K40 面板是 command-mode DSC DSI，官方库 backlight 数据已填 |
 
