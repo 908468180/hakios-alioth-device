@@ -10,7 +10,11 @@
 	// A feature is listed once its driver has been seen to work on this board
 	// (Documentation/porting.md goes through them in the order to try). gpu-a650 comes first: it is
 	// the hardest and needs the extracted firmware; the rest follow.
-	features = "gpu-a650", "touch-ft3658u", "speaker-cs35l41";
+	// (2026-11-27) gpu-a650, touch-ft3658u and speaker-cs35l41 are driver-ported but not yet verified
+	// on the phone. The rest have their board-level data in place (tools/boards.py status says "can be
+	// listed") and are enabled so the build carries them; each still needs its boot argument to start.
+	features = "gpu-a650", "touch-ft3658u", "speaker-cs35l41",
+	           "cpufreq-epss", "ddr-rpmh", "buttons-pmic", "adsp", "display-scan";
 
 	// The panel: qcom,mdss_dsi_k11a_38_08_0a_dsc_cmd ("xiaomi 38 08 0a cmd mode dsc dsi panel")
 	backlight {

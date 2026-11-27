@@ -20,9 +20,11 @@ on the phone" are three different statements: give the date and the Darwin build
 | GPU (Adreno 650) | `gpu-a650` / `gpu=1` | driver ported, not verified |
 | Touch (FocalTech FTS) | `touch-ft3658u` / `touch=1` | driver ported, not verified |
 | Speaker (CS35L41 ×2) | `speaker-cs35l41` | driver ported, not verified |
-| Buttons | `buttons-pmic` / `buttons=1` | not yet |
-| CPU frequency | `cpufreq-epss` / `cpufreq=1` | not yet |
-| Brightness | `backlight { }` / `backlight=` | not yet |
+| CPU frequency | `cpufreq-epss` / `cpufreq=1` | board data in place, not verified |
+| Memory vote | `ddr-rpmh` / `ddr=1` | board data in place, not verified |
+| Buttons | `buttons-pmic` / `buttons=1` | board data in place, not verified |
+| Audio DSP | `adsp` / `adsp=1` | board data in place, not verified |
+| Brightness | `display-scan` / `fb_scan=1` | board data in place, not verified |
 | Temperature | `thermal { }` / `thermal=` | not yet |
 | Sound, camera, Wi-Fi, haptics | | not yet |
 
